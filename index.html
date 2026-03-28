@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Raenest Video Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f7f6f3;
+    --surface: #ffffff;
+    --surface2: #f0efe9;
+    --text: #1a1a18;
+    --text2: #6b6b66;
+    --text3: #9b9b95;
+    --border: rgba(0,0,0,0.1);
+    --border2: rgba(0,0,0,0.18);
+    --green: #1D9E75;
+    --blue: #378ADD;
+    --purple: #7F77DD;
+    --amber: #BA7517;
+    --red: #A32D2D;
+    --green-bg: #E1F5EE;
+    --blue-bg: #E6F1FB;
+    --purple-bg: #EEEDFE;
+    --amber-bg: #FAEEDA;
+    --red-bg: #FCEBEB;
+    --radius: 10px;
+    --radius-lg: 14px;
+  }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem; }
+  .header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 2rem; flex-wrap: wrap; gap: 12px; }
+  .brand { display: flex; flex-direction: column; gap: 4px; }
+  .brand-label { font-size: 11px; font-weight: 500; color: var(--text3); letter-spacing: 0.1em; text-transform: uppercase; }
+  .brand-title { font-size: 26px; font-weight: 500; color: var(--text); }
+  .tab-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tab { padding: 6px 18px; border-radius: 20px; border: 1px solid var(--border2); background: transparent; font-size: 13px; cursor: pointer; color: var(--text2); font-family: 'DM Sans', sans-serif; transition: all 0.15s; }
+  .tab:hover { background: var(--surface2); }
+  .tab.active { background: var(--text); color: var(--bg); border-color: transparent; }
+  .metrics-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 1.5rem; }
+  .metric-card { background: var(--surface); border-radius: var(--radius); padding: 1rem 1.2rem; border: 1px solid var(--border); }
+  .metric-label { font-size: 11px; color: var(--text3); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .metric-value { font-size: 24px; font-weight: 500; color: var(--text); }
+  .metric-sub { font-size: 12px; color: var(--text3); margin-top: 4px; }
+  .chart-row { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; margin-bottom: 1.5rem; }
+  .card { background: var(--surface); border-radius: var(--radius-lg); padding: 1.2rem 1.4rem; border: 1px solid var(--border); }
+  .section-title { font-size: 11px; font-weight: 500; color: var(--text3); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .product-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 1.5rem; }
+  .product-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.2rem; }
+  .product-card-label { font-size: 12px; color: var(--text2); margin-bottom: 4px; }
+  .product-card-value { font-size: 22px; font-weight: 500; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 10px; }
+  .legend span { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text2); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-size: 11px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; padding: 6px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  td { padding: 10px 10px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  .series-badge { display: inline-block; font-size: 11px; padding: 3px 8px; border-radius: 10px; font-weight: 500; white-space: nowrap; }
+  .badge-br { background: var(--green-bg); color: #0F6E56; }
+  .badge-mm { background: var(--blue-bg); color: #185FA5; }
+  .status-pill { display: inline-block; font-size: 11px; padding: 3px 10px; border-radius: 10px; white-space: nowrap; }
+  .s-live { background: var(--green-bg); color: #0F6E56; }
+  .s-edit { background: var(--amber-bg); color: #854F0B; }
+  .s-script { background: var(--purple-bg); color: #3C3489; }
+  .s-idea { background: var(--surface2); color: var(--text2); }
+  .platform-dots { display: flex; gap: 4px; }
+  .pdot { width: 22px; height: 22px; border-radius: 50%; font-size: 9px; font-weight: 500; display: flex; align-items: center; justify-content: center; }
+  .pdot-yt { background: var(--red-bg); color: var(--red); }
+  .pdot-tt { background: #2C2C2A; color: #F1EFE8; }
+  .pdot-ig { background: #FBEAF0; color: #72243E; }
+  .controls-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+  select { font-size: 12px; padding: 6px 10px; border-radius: var(--radius); border: 1px solid var(--border2); background: var(--surface); color: var(--text); font-family: 'DM Sans', sans-serif; cursor: pointer; }
+  .add-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; margin-top: 1.2rem; padding-top: 1.2rem; border-top: 1px solid var(--border); }
+  .add-row input, .add-row select { flex: 1; min-width: 110px; font-size: 13px; padding: 8px 10px; border-radius: var(--radius); border: 1px solid var(--border2); background: var(--surface); color: var(--text); font-family: 'DM Sans', sans-serif; }
+  .btn { padding: 8px 18px; font-size: 13px; border-radius: var(--radius); border: 1px solid var(--border2); background: var(--text); color: var(--bg); cursor: pointer; font-family: 'DM Sans', sans-serif; white-space: nowrap; transition: opacity 0.15s; }
+  .btn:hover { opacity: 0.85; }
+  .upload-zone { border: 1px dashed var(--border2); border-radius: var(--radius); padding: 1rem; text-align: center; font-size: 13px; color: var(--text2); cursor: pointer; margin-top: 12px; transition: background 0.15s; }
+  .upload-zone:hover { background: var(--surface2); }
+  @media (max-width: 700px) {
+    .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .chart-row { grid-template-columns: 1fr; }
+    .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="brand">
+      <div class="brand-label">Raenest</div>
+      <div class="brand-title">Video Dashboard</div>
+    </div>
+    <div class="tab-row">
+      <button class="tab active" onclick="switchSeries('all', this)">All</button>
+      <button class="tab" onclick="switchSeries('br', this)">Bull Run</button>
+      <button class="tab" onclick="switchSeries('mm', this)">Money in Motion</button>
+    </div>
+  </div>
+
+  <div class="metrics-grid" id="metricsGrid"></div>
+
+  <div class="chart-row">
+    <div class="card">
+      <div class="section-title">Views per video</div>
+      <div class="legend" id="chartLegend"></div>
+      <div style="position: relative; height: 210px;"><canvas id="viewsChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="section-title">Platform split</div>
+      <div style="position: relative; height: 210px;"><canvas id="platformChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="product-grid" id="productGrid"></div>
+
+  <div class="card">
+    <div class="controls-row">
+      <div class="section-title" style="margin-bottom:0;">Video tracker</div>
+      <div class="filters">
+        <select id="filterSeries" onchange="renderTable()">
+          <option value="all">All series</option>
+          <option value="br">Bull Run</option>
+          <option value="mm">Money in Motion</option>
+        </select>
+        <select id="filterStatus" onchange="renderTable()">
+          <option value="all">All statuses</option>
+          <option value="Live">Live</option>
+          <option value="Editing">Editing</option>
+          <option value="Scripting">Scripting</option>
+          <option value="Idea">Idea</option>
+        </select>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Title</th><th>Series</th><th>Status</th><th>Platforms</th>
+            <th>Views</th><th>Watch time</th><th>Engagement</th><th>Comments</th><th>Signups</th>
+          </tr>
+        </thead>
+        <tbody id="videoBody"></tbody>
+      </table>
+    </div>
+
+    <div class="add-row">
+      <input id="newTitle" placeholder="Video title" style="flex: 2; min-width: 160px;" />
+      <select id="newSeries">
+        <option value="br">Bull Run</option>
+        <option value="mm">Money in Motion</option>
+      </select>
+      <select id="newStatus">
+        <option value="Idea">Idea</option>
+        <option value="Scripting">Scripting</option>
+        <option value="Editing">Editing</option>
+        <option value="Live">Live</option>
+      </select>
+      <input id="newViews" placeholder="Views" type="number" style="max-width: 90px;" />
+      <input id="newEngagement" placeholder="Eng %" type="number" step="0.1" style="max-width: 80px;" />
+      <input id="newSignups" placeholder="Signups" type="number" style="max-width: 90px;" />
+      <button class="btn" onclick="addVideo()">Add video</button>
+    </div>
+
+    <label class="upload-zone" for="csvUpload">
+      Upload CSV export (YouTube Studio, TikTok, Instagram)
+      <input type="file" id="csvUpload" accept=".csv" style="display:none;" onchange="handleCSV(event)" />
+    </label>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+let videos = [
+  { title: "Why your money loses value abroad", series: "mm", status: "Live", platforms: ["yt","tt","ig"], views: 4820, watchTime: 3.2, engagement: 6.1, comments: 47, signups: 31 },
+  { title: "The Naira problem explained", series: "mm", status: "Live", platforms: ["yt","ig"], views: 3210, watchTime: 2.8, engagement: 5.4, comments: 29, signups: 18 },
+  { title: "Are we being responsible today? Ep 1", series: "br", status: "Live", platforms: ["yt","tt"], views: 6100, watchTime: 4.1, engagement: 7.8, comments: 83, signups: 44 },
+  { title: "US ETFs you should know", series: "br", status: "Live", platforms: ["yt","tt","ig"], views: 5430, watchTime: 3.9, engagement: 7.2, comments: 61, signups: 38 },
+  { title: "Sending money to the Philippines", series: "mm", status: "Editing", platforms: ["yt","tt"], views: 0, watchTime: 0, engagement: 0, comments: 0, signups: 0 },
+  { title: "Dangote refinery IPO breakdown", series: "br", status: "Scripting", platforms: ["yt"], views: 0, watchTime: 0, engagement: 0, comments: 0, signups: 0 },
+  { title: "Cross-border payments 101", series: "mm", status: "Idea", platforms: [], views: 0, watchTime: 0, engagement: 0, comments: 0, signups: 0 },
+];
+
+let currentSeries = "all";
+let viewsChartObj = null;
+let platformChartObj = null;
+
+function filtered() {
+  return currentSeries === "all" ? videos : videos.filter(v => v.series === currentSeries);
+}
+
+function switchSeries(s, el) {
+  currentSeries = s;
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  el.classList.add("active");
+  renderAll();
+}
+
+function renderMetrics() {
+  const live = filtered().filter(v => v.status === "Live");
+  const totalViews = live.reduce((a,v) => a + v.views, 0);
+  const totalSignups = live.reduce((a,v) => a + v.signups, 0);
+  const avgEng = live.length ? (live.reduce((a,v) => a + v.engagement, 0) / live.length).toFixed(1) : "0.0";
+  const totalComments = live.reduce((a,v) => a + v.comments, 0);
+  const cards = [
+    { label: "Total views", value: totalViews.toLocaleString(), sub: live.length + " live videos" },
+    { label: "Avg engagement", value: avgEng + "%", sub: "Across live videos" },
+    { label: "App signups", value: totalSignups.toLocaleString(), sub: "Attributed to video" },
+    { label: "Total comments", value: totalComments.toLocaleString(), sub: "Across all platforms" },
+  ];
+  document.getElementById("metricsGrid").innerHTML = cards.map(c => `
+    <div class="metric-card">
+      <div class="metric-label">${c.label}</div>
+      <div class="metric-value">${c.value}</div>
+      <div class="metric-sub">${c.sub}</div>
+    </div>`).join("");
+}
+
+function renderProductMetrics() {
+  const live = filtered().filter(v => v.status === "Live");
+  const totalSignups = live.reduce((a,v) => a + v.signups, 0);
+  const totalViews = live.reduce((a,v) => a + v.views, 0);
+  const convRate = totalViews ? ((totalSignups / totalViews) * 100).toFixed(2) : "0.00";
+  const avgWatch = live.length ? (live.reduce((a,v) => a + v.watchTime, 0) / live.length).toFixed(1) : "0.0";
+  const inProd = filtered().filter(v => v.status !== "Live").length;
+  const cards = [
+    { label: "View-to-signup rate", value: convRate + "%", color: "var(--green)" },
+    { label: "Avg watch time (min)", value: avgWatch, color: "var(--blue)" },
+    { label: "Videos in production", value: inProd, color: "var(--purple)" },
+  ];
+  document.getElementById("productGrid").innerHTML = cards.map(c => `
+    <div class="product-card">
+      <div class="product-card-label">${c.label}</div>
+      <div class="product-card-value" style="color:${c.color};">${c.value}</div>
+    </div>`).join("");
+}
+
+function renderViewsChart() {
+  const ctx = document.getElementById("viewsChart").getContext("2d");
+  const live = filtered().filter(v => v.status === "Live");
+  const br = live.filter(v => v.series === "br");
+  const mm = live.filter(v => v.series === "mm");
+  const legend = document.getElementById("chartLegend");
+  legend.innerHTML = "";
+  if (br.length) legend.innerHTML += `<span><span class="legend-dot" style="background:#1D9E75;"></span>Bull Run</span>`;
+  if (mm.length) legend.innerHTML += `<span><span class="legend-dot" style="background:#378ADD;"></span>Money in Motion</span>`;
+  const datasets = [];
+  if (br.length) datasets.push({ label: "Bull Run", data: br.map(v => v.views), backgroundColor: "#1D9E75", borderRadius: 4, borderSkipped: false });
+  if (mm.length) datasets.push({ label: "Money in Motion", data: mm.map(v => v.views), backgroundColor: "#378ADD", borderRadius: 4, borderSkipped: false });
+  const allLabels = [...br, ...mm].map(v => v.title.length > 18 ? v.title.substring(0,18) + "..." : v.title);
+  if (viewsChartObj) viewsChartObj.destroy();
+  viewsChartObj = new Chart(ctx, {
+    type: "bar",
+    data: { labels: allLabels.length ? allLabels : ["No data"], datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { font: { size: 11 }, maxRotation: 35, autoSkip: false }, grid: { display: false } },
+        y: { ticks: { font: { size: 11 }, callback: v => v >= 1000 ? (v/1000).toFixed(1)+"k" : v }, grid: { color: "rgba(0,0,0,0.06)" } }
+      }
+    }
+  });
+}
+
+function renderPlatformChart() {
+  const ctx = document.getElementById("platformChart").getContext("2d");
+  const live = filtered().filter(v => v.status === "Live");
+  const yt = live.filter(v => v.platforms.includes("yt")).reduce((a,v) => a + v.views, 0);
+  const tt = live.filter(v => v.platforms.includes("tt")).reduce((a,v) => a + v.views, 0);
+  const ig = live.filter(v => v.platforms.includes("ig")).reduce((a,v) => a + v.views, 0);
+  if (platformChartObj) platformChartObj.destroy();
+  platformChartObj = new Chart(ctx, {
+    type: "doughnut",
+    data: {
+      labels: ["YouTube", "TikTok", "Instagram"],
+      datasets: [{ data: [yt, tt, ig], backgroundColor: ["#A32D2D", "#2C2C2A", "#993556"], borderWidth: 0, hoverOffset: 4 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: true, position: "bottom", labels: { font: { size: 12 }, padding: 14, usePointStyle: true, pointStyleWidth: 10 } } },
+      cutout: "68%"
+    }
+  });
+}
+
+function renderTable() {
+  const sFilt = document.getElementById("filterSeries").value;
+  const stFilt = document.getElementById("filterStatus").value;
+  let vids = videos;
+  if (sFilt !== "all") vids = vids.filter(v => v.series === sFilt);
+  if (stFilt !== "all") vids = vids.filter(v => v.status === stFilt);
+  const statusClass = { Live: "s-live", Editing: "s-edit", Scripting: "s-script", Idea: "s-idea" };
+  const pdotMap = { yt: "YT", tt: "TT", ig: "IG" };
+  const pdotClass = { yt: "pdot-yt", tt: "pdot-tt", ig: "pdot-ig" };
+  document.getElementById("videoBody").innerHTML = vids.map(v => `
+    <tr>
+      <td style="font-weight:500; max-width:180px;">${v.title}</td>
+      <td><span class="series-badge ${v.series === 'br' ? 'badge-br' : 'badge-mm'}">${v.series === 'br' ? 'Bull Run' : 'Money in Motion'}</span></td>
+      <td><span class="status-pill ${statusClass[v.status]}">${v.status}</span></td>
+      <td><div class="platform-dots">${v.platforms.map(p => `<div class="pdot ${pdotClass[p]}">${pdotMap[p]}</div>`).join("")}</div></td>
+      <td>${v.views.toLocaleString()}</td>
+      <td>${v.watchTime ? v.watchTime.toFixed(1) + "m" : "-"}</td>
+      <td>${v.engagement ? v.engagement.toFixed(1) + "%" : "-"}</td>
+      <td>${v.comments}</td>
+      <td>${v.signups}</td>
+    </tr>`).join("");
+}
+
+function addVideo() {
+  const title = document.getElementById("newTitle").value.trim();
+  if (!title) return;
+  videos.push({
+    title,
+    series: document.getElementById("newSeries").value,
+    status: document.getElementById("newStatus").value,
+    platforms: document.getElementById("newStatus").value === "Live" ? ["yt"] : [],
+    views: parseInt(document.getElementById("newViews").value) || 0,
+    watchTime: 0,
+    engagement: parseFloat(document.getElementById("newEngagement").value) || 0,
+    comments: 0,
+    signups: parseInt(document.getElementById("newSignups").value) || 0,
+  });
+  ["newTitle","newViews","newEngagement","newSignups"].forEach(id => document.getElementById(id).value = "");
+  renderAll();
+}
+
+function handleCSV(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(evt) {
+    const lines = evt.target.result.split("\n").filter(l => l.trim());
+    const headers = lines[0].split(",").map(h => h.trim().toLowerCase());
+    const titleI = headers.findIndex(h => h.includes("title") || h.includes("video"));
+    const viewsI = headers.findIndex(h => h.includes("view"));
+    const engI = headers.findIndex(h => h.includes("eng") || h.includes("rate"));
+    const signupI = headers.findIndex(h => h.includes("signup") || h.includes("install"));
+    for (let i = 1; i < lines.length; i++) {
+      const cols = lines[i].split(",");
+      const title = titleI >= 0 ? cols[titleI]?.trim() : "Imported video " + i;
+      if (!title) continue;
+      videos.push({ title, series: "br", status: "Live", platforms: ["yt"], views: parseInt(cols[viewsI]) || 0, watchTime: 0, engagement: parseFloat(cols[engI]) || 0, comments: 0, signups: parseInt(cols[signupI]) || 0 });
+    }
+    renderAll();
+  };
+  reader.readAsText(file);
+}
+
+function renderAll() {
+  renderMetrics();
+  renderProductMetrics();
+  renderViewsChart();
+  renderPlatformChart();
+  renderTable();
+}
+
+renderAll();
+</script>
+</body>
+</html>
